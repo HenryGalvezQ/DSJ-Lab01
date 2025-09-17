@@ -45,17 +45,17 @@ def save_high_score(new_high_score):
 
 high_score = load_high_score()
 
-# --- NUEVO: Variables de estado y modo de juego ---
+# --- Variables de estado y modo de juego ---
 game_state = "menu"  # "menu", "playing", "results"
 game_mode = "single" # "single", "two"
 menu_selection = 0 # 0 para 1 Jugador, 1 para 2 Jugadores
 
-# --- NUEVO: Variables del Temporizador ---
+# --- Variables del Temporizador ---
 game_duration = 60 # 60 segundos
 start_time = 0
 time_left = game_duration
 
-# --- MODIFICADO: Variables del Jugador 1 ---
+# --- Variables del Jugador 1 ---
 player1Img = pygame.image.load('player.png')
 player1Img = pygame.transform.scale(player1Img, (64, 64))
 player1X = 200
@@ -66,8 +66,8 @@ player1_lives = 3
 player1_alive = True
 score1_value = 0
 
-# --- NUEVO: Variables del Jugador 2 ---
-player2Img = pygame.image.load('player.png') # Se usa la misma imagen por ahora
+# --- Variables del Jugador 2 ---
+player2Img = pygame.image.load('player2.png')
 player2Img = pygame.transform.scale(player2Img, (64, 64))
 player2X = 570
 player2Y = 480
@@ -77,7 +77,7 @@ player2_lives = 3
 player2_alive = True
 score2_value = 0
 
-# --- MODIFICADO: Vidas y Balas ---
+# --- Vidas y Balas ---
 player_life_icon = pygame.image.load('player_life.png')
 player_life_icon = pygame.transform.scale(player_life_icon, (32, 32))
 
@@ -99,7 +99,7 @@ enemyImg = []
 enemyX = []
 enemyY = []
 enemyX_change = []
-num_of_enemies = 8 # Aumentamos un poco los enemigos
+num_of_enemies = 8
 enemy_horizontal_speed = 1.2
 enemy_initial_descent_speed = 0.2
 
@@ -191,14 +191,13 @@ while running:
         if event.type == pygame.KEYDOWN:
             if game_state == "menu":
                 if event.key == pygame.K_UP or event.key == pygame.K_DOWN:
-                    menu_selection = 1 - menu_selection # Alterna entre 0 y 1
+                    menu_selection = 1 - menu_selection
                 if event.key == pygame.K_RETURN:
                     game_mode = "single" if menu_selection == 0 else "two"
                     reset_game()
                     game_state = "playing"
             
             elif game_state == "playing":
-                # Controles Jugador 1
                 if player1_alive:
                     if event.key == pygame.K_LEFT: player1X_change = -3
                     if event.key == pygame.K_RIGHT: player1X_change = 3
@@ -209,7 +208,6 @@ while running:
                             mixer.Sound('laser.mp3').play()
                             bullet1X, bullet1Y = player1X, player1Y
                             fire_bullet(1, bullet1X, bullet1Y)
-                # Controles Jugador 2
                 if game_mode == "two" and player2_alive:
                     if event.key == pygame.K_KP4: player2X_change = -3
                     if event.key == pygame.K_KP6: player2X_change = 3
@@ -226,17 +224,13 @@ while running:
                     game_state = "menu"
 
         if event.type == pygame.KEYUP and game_state == "playing":
-            # KEYUP Jugador 1
             if event.key == pygame.K_LEFT or event.key == pygame.K_RIGHT: player1X_change = 0
             if event.key == pygame.K_UP or event.key == pygame.K_DOWN: player1Y_change = 0
-            # KEYUP Jugador 2
             if game_mode == "two":
                 if event.key == pygame.K_KP4 or event.key == pygame.K_KP6: player2X_change = 0
                 if event.key == pygame.K_KP8 or event.key == pygame.K_KP5: player2Y_change = 0
     
-    # --- Lógica por estado de juego ---
     if game_state == "menu":
-        # Dibuja el menú y el selector
         title_text = menu_font.render("SPACE INVADERS", True, (255, 255, 255))
         option1_text = results_font.render("1 Jugador", True, (255, 255, 255) if menu_selection == 0 else (100, 100, 100))
         option2_text = results_font.render("2 Jugadores", True, (255, 255, 255) if menu_selection == 1 else (100, 100, 100))
@@ -246,7 +240,6 @@ while running:
         screen.blit(option2_text, (800/2 - option2_text.get_width()/2, 350))
 
     elif game_state == "results":
-        # Dibuja la pantalla de resultados
         over_text = game_over_font.render("FIN DE LA PARTIDA", True, (255, 255, 255))
         restart_text = instruction_font.render("Presiona 'R' para volver al menú", True, (255, 255, 255))
         screen.blit(over_text, (800/2 - over_text.get_width()/2, 100))
@@ -256,7 +249,7 @@ while running:
             final_score_text = results_font.render(f"Puntaje Final: {score1_value}", True, (255, 255, 0))
             screen.blit(final_score_text, (800/2 - final_score_text.get_width()/2, 250))
             if score1_value > high_score: save_high_score(score1_value)
-        else: # two players
+        else:
             p1_score_text = results_font.render(f"Jugador 1: {score1_value}", True, (0, 255, 255))
             p2_score_text = results_font.render(f"Jugador 2: {score2_value}", True, (255, 165, 0))
             screen.blit(p1_score_text, (800/2 - p1_score_text.get_width()/2, 250))
@@ -270,14 +263,12 @@ while running:
             screen.blit(winner_text, (800/2 - winner_text.get_width()/2, 400))
 
     elif game_state == "playing":
-        # --- Actualizar Temporizador ---
         elapsed_time = (pygame.time.get_ticks() - start_time) / 1000
         time_left = game_duration - elapsed_time
         if time_left <= 0:
             time_left = 0
             game_state = "results"
         
-        # --- Lógica Jugador 1 ---
         if player1_alive:
             player1X += player1X_change
             if player1X <= 0: player1X = 0
@@ -286,7 +277,6 @@ while running:
             if player1Y <= 0: player1Y = 0
             elif player1Y >= 536: player1Y = 536
         
-        # --- Lógica Jugador 2 ---
         if game_mode == "two" and player2_alive:
             player2X += player2X_change
             if player2X <= 0: player2X = 0
@@ -295,9 +285,7 @@ while running:
             if player2Y <= 0: player2Y = 0
             elif player2Y >= 536: player2Y = 536
 
-        # --- Lógica de Enemigos ---
         for i in range(num_of_enemies):
-            # Movimiento
             targetX = player1X if (game_mode == "single" or not player2_alive) else (player1X if abs(enemyX[i] - player1X) < abs(enemyX[i] - player2X) else player2X)
             if targetX > enemyX[i]: enemyX_change[i] = enemy_horizontal_speed
             elif targetX < enemyX[i]: enemyX_change[i] = -enemy_horizontal_speed
@@ -305,7 +293,6 @@ while running:
             descent_speed = enemy_initial_descent_speed + (enemyY[i] / 1000.0)
             enemyY[i] += descent_speed
 
-            # Colisiones con balas de jugadores
             if player1_alive and isCollision(enemyX[i], enemyY[i], bullet1X, bullet1Y):
                 mixer.Sound('explosion.mp3').play()
                 bullet1_state = "ready"
@@ -320,7 +307,6 @@ while running:
                 explosions.append([enemyX[i], enemyY[i], 20])
                 enemyX[i], enemyY[i] = random.randint(0, 735), random.randint(50, 100)
 
-            # Colisiones con jugadores
             if player1_alive and (isCollision(enemyX[i], enemyY[i], player1X, player1Y, 60) or enemyY[i] > 540):
                 player1_lives -= 1
                 explosions.append([player1X, player1Y, 20])
@@ -333,14 +319,12 @@ while running:
                 enemyX[i], enemyY[i] = random.randint(0, 735), random.randint(50, 100)
                 if player2_lives <= 0: player2_alive = False
             
-            # Disparo enemigo
+            # --- REACTIVADO: Disparo enemigo ---
             if random.randint(0, 400) == 1:
-                # enemy_bullets.append([enemyX[i] + 24, enemyY[i] + 32])
-                pass # Se puede reactivar
+                enemy_bullets.append([enemyX[i] + 24, enemyY[i] + 32])
 
             enemy(enemyImg[i], enemyX[i], enemyY[i])
         
-        # --- Lógica de balas y explosiones ---
         if bullet1_state == "ready": bullet1Y = player1Y
         if bullet1Y <= 0: bullet1_state = "ready"
         if bullet1_state == "fire":
@@ -354,23 +338,40 @@ while running:
                 fire_bullet(2, bullet2X, bullet2Y)
                 bullet2Y -= bullet2Y_change
         
+        # --- NUEVO BLOQUE: Lógica para las balas enemigas ---
+        for eb in enemy_bullets[:]:
+            eb[1] += 5 # Velocidad de la bala
+            screen.blit(enemy_bulletImg, (eb[0], eb[1]))
+            # Colisión con Jugador 1
+            if player1_alive and isCollision(eb[0], eb[1], player1X, player1Y, 30):
+                player1_lives -= 1
+                explosions.append([player1X, player1Y, 20])
+                enemy_bullets.remove(eb)
+                if player1_lives <= 0: player1_alive = False
+            # Colisión con Jugador 2
+            elif game_mode == "two" and player2_alive and isCollision(eb[0], eb[1], player2X, player2Y, 30):
+                player2_lives -= 1
+                explosions.append([player2X, player2Y, 20])
+                enemy_bullets.remove(eb)
+                if player2_lives <= 0: player2_alive = False
+            # Eliminar si sale de pantalla
+            elif eb[1] > 600:
+                enemy_bullets.remove(eb)
+
         for ex in explosions[:]:
             screen.blit(explosionImg, (ex[0], ex[1]))
             ex[2] -= 1
             if ex[2] <= 0: explosions.remove(ex)
         
-        # --- Chequeo de fin de partida ---
         if game_mode == "single" and not player1_alive:
             game_state = "results"
         elif game_mode == "two" and not player1_alive and not player2_alive:
             game_state = "results"
 
-        # --- Dibujado final ---
         if player1_alive: player(player1Img, player1X, player1Y)
         if game_mode == "two" and player2_alive: player(player2Img, player2X, player2Y)
         draw_player_hud()
         draw_timer()
 
-    # --- Actualización de pantalla ---
     clock.tick(60)
     pygame.display.update()
